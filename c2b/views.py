@@ -43,7 +43,7 @@ def provider_post(endpoint, payload):
         response = requests.post(
             SANDBOX + endpoint,
             json=payload,
-            headers={"Authorization": "Bearer " + token},
+            headers={"Content-Type": "application/json", "Authorization": "Bearer " + token},
             timeout=30,
             allow_redirects=False,
         )
@@ -95,7 +95,7 @@ def register(request):
         "/mpesa/c2b/v2/registerurl",
         {
             "ShortCode": settings.SHORTCODE,
-            "ResponseType": "Cancelled",
+            "ResponseType": "Completed",
             "ConfirmationURL": base + "/confirmation/",
             "ValidationURL": base + "/validation/",
         },
