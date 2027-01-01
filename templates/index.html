@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M-Pesa C2B | WambuLabs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f9;color:#172033;font:15px system-ui,sans-serif}
+header{background:#10251d;color:white;padding:30px 24px}
+.wrap{max-width:1050px;margin:auto}
+main{padding:25px}
+h1{margin:8px 0;font-size:30px}
+h2{margin-top:0;font-size:21px}
+.muted{color:#64748b}
+header .muted{color:#b4c8bc}
+.panel{background:white;border:1px solid #e2e8f0;border-radius:14px;padding:24px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+label{display:block;margin:12px 0 5px;font-weight:600}
+input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+button{border:0;border-radius:8px;background:#087b4b;color:white;padding:12px 18px;font:inherit;font-weight:600;cursor:pointer;margin-top:15px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.notice{background:#e5f5ed;padding:15px;border-radius:10px;margin-bottom:20px}
+.warn{background:#fff4d6}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:14px 10px;border-bottom:1px solid #e2e8f0}
+th{color:#64748b;background:#f8fafc}
+.scroll{overflow:auto}
+a{color:#087b4b}
+footer{text-align:center;color:#64748b;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<strong>WambuLabs</strong>
+<h1>M-Pesa Customer to Business</h1>
+<div class="muted">Django &middot; Daraja Sandbox &middot; Paybill</div>
+</div></header>
+
+<main class="wrap">
+{% if notice %}<div class="notice">{{ notice }}</div>{% endif %}
+{% if not configured %}
+<div class="notice warn">Configure the C2B sandbox shortcode, credentials and callback URL.</div>
+{% endif %}
+
+<div class="grid">
+<section class="panel">
+<h2>Register callback URLs</h2>
+<p class="muted">Sandbox shortcode: {{ shortcode|default:"Not configured" }}</p>
+<p>Register the validation and confirmation endpoints before each simulation.</p>
+<form method="post" action="/register/">
+{% csrf_token %}
+<button {% if not configured %}disabled{% endif %}>Register URLs</button>
+</form>
+</section>
+
+<section class="panel">
+<h2>Simulate payment</h2>
+<form method="post" action="/simulate/">
+{% csrf_token %}
+<label>Test customer</label>
+<input value="254708374149" readonly>
+<label>Amount (KES)</label>
+<input type="number" name="amount" value="1" min="1" max="1000" required>
+<label>Account reference</label>
+<input name="reference" value="WAMBULABS" maxlength="20" required>
+<button {% if not configured %}disabled{% endif %}>Simulate C2B</button>
+</form>
+</section>
+</div>
+
+<section class="panel">
+<h2>Received confirmations</h2>
+<p><a href="/">Refresh transactions</a></p>
+<div class="scroll">
+<table>
+<thead><tr><th>Receipt</th><th>Reference</th><th>Amount (KES)</th><th>Received</th></tr></thead>
+<tbody>
+{% for p in payments %}
+<tr><td>{{ p.receipt }}</td><td>{{ p.reference }}</td><td>{{ p.amount }}</td><td>{{ p.received_at|date:"d M Y H:i" }}</td></tr>
+{% empty %}
+<tr><td colspan="4" class="muted">No confirmations received.</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="muted">These are reported sandbox confirmations, not independently verified funds.</p>
+</section>
+
+<footer>WambuLabs &middot; M-Pesa C2B Integration</footer>
+</main>
+<script>
+document.querySelectorAll("form").forEach(form => {
+    form.addEventListener("submit", () => {
+        const button = form.querySelector("button");
+        button.disabled = true;
+        button.textContent = "Processing...";
+    });
+});
+</script>
+</body>
+</html>
