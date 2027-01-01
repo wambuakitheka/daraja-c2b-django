@@ -47,11 +47,18 @@ def provider_post(endpoint, payload):
             timeout=30,
             allow_redirects=False,
         )
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError:
+            return f"Daraja HTTP {response.status_code}; non-JSON response. Outcome unknown."
+
         if not isinstance(data, dict):
             return "Unrecognized response. Outcome unknown."
 
-        if response.ok and str(data.get("ResponseCode")) == "0":
+        if (
+            200 <= response.status_code < 300
+            and re.fullmatch(r"0{1,12}", str(data.get("ResponseCode", "")))
+        ):
             return "Daraja accepted the request."
 
         code = str(data.get("errorCode", data.get("ResponseCode", "")))
@@ -59,6 +66,10 @@ def provider_post(endpoint, payload):
 
         return f"Daraja HTTP {response.status_code}; code {code}."
 
+    except requests.Timeout:
+        return "Daraja request timed out. Outcome unknown."
+    except requests.ConnectionError:
+        return "Daraja connection failed. Outcome unknown."
     except (requests.RequestException, ValueError, TypeError):
         return "Provider communication failed. Outcome unknown."
 

@@ -67,3 +67,36 @@ class PaymentTests(TestCase):
     def test_registration(self, provider):
         self.client.post("/register/")
         provider.assert_called_once()
+
+
+    @patch("c2b.views.requests.get")
+    @patch("c2b.views.requests.post")
+    def test_provider_accepts_zero_padded_response(self, post, get):
+        from .views import provider_post
+
+        get.return_value.json.return_value = {"access_token": "test"}
+        post.return_value.status_code = 200
+
+        for code in ("0", 0, "00000000"):
+            post.return_value.json.return_value = {"ResponseCode": code}
+            self.assertEqual(
+                provider_post("/test", {}),
+                "Daraja accepted the request.",
+            )
+
+        post.return_value.status_code = 500
+        self.assertNotEqual(
+            provider_post("/test", {}),
+            "Daraja accepted the request.",
+        )
+
+    @patch("c2b.views.requests.get")
+    @patch("c2b.views.requests.post")
+    def test_non_json_provider_response(self, post, get):
+        from .views import provider_post
+
+        get.return_value.json.return_value = {"access_token": "test"}
+        post.return_value.status_code = 502
+        post.return_value.json.side_effect = ValueError()
+
+        self.assertIn("HTTP 502", provider_post("/test", {}))
