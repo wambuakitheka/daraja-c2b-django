@@ -87,3 +87,17 @@ Documentation: https://developer.safaricom.co.ke/
 ## License
 
 MIT - WambuLabs
+
+
+## Sandbox verification status
+
+OAuth, C2B URL registration and payment simulation have been
+successfully accepted by Daraja.
+
+The public callback validation endpoint was tested successfully.
+
+End-to-end confirmation delivery through ngrok remains unverified.
+Use an approved public HTTPS endpoint where necessary.
+
+Zero-padded success response codes are supported.
+Never commit credentials or disclose callback tokens.
